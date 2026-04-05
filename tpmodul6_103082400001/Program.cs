@@ -8,6 +8,11 @@ class SayaTubeVideo
 
     public SayaTubeVideo(string title)
     {
+        if (title == null || title.Length > 100)
+        {
+            throw new ArgumentException("Judul tidak valid");
+        }
+
         Random rand = new Random();
         this.id = rand.Next(10000, 99999);
         this.title = title;
@@ -16,7 +21,22 @@ class SayaTubeVideo
 
     public void IncreasePlayCount(int count)
     {
-        playCount += count;
+        if (count < 0 || count > 10000000)
+        {
+            throw new ArgumentException("Input tidak valid");
+        }
+
+        try
+        {
+            checked
+            {
+                playCount += count;
+            }
+        }
+        catch (OverflowException)
+        {
+            Console.WriteLine("Terjadi overflow!");
+        }
     }
 
     public void PrintVideoDetails()
@@ -27,13 +47,26 @@ class SayaTubeVideo
     }
 }
 
+
+
 class Program
 {
     static void Main()
     {
-        SayaTubeVideo video = new SayaTubeVideo("Tutorial Design By Contract - Mira_Praktikan");
+        try
+        {
+            SayaTubeVideo video = new SayaTubeVideo("Tutorial Design By Contract - Mira_Praktikan");
 
-        video.IncreasePlayCount(100);
-        video.PrintVideoDetails();
+            for (int i = 0; i < 10; i++)
+            {
+                video.IncreasePlayCount(1000000000);
+            }
+
+            video.PrintVideoDetails();
+        }
+        catch (Exception e)
+        {
+            Console.WriteLine(e.Message);
+        }
     }
 }
